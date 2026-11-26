@@ -51,8 +51,18 @@ travel-website-template/
 
 ## 3 步驟快速開始
 
-1. 點擊本頁右上角 **「Use this template」→「Create a new repository」**，將可見度設為 **Private（私人）**（非常重要，避免把自己的行程原稿公開）。
-2. 把你的私人倉庫 `git clone` 回電腦，用你的 AI Coding Agent（Claude Code、Cursor、Antigravity CLI、Codex 等）打開資料夾。
+> [!IMPORTANT]
+> **切勿直接把你的行程推到這個模板倉庫（也不要開 Pull Request 回來）！**  
+> 本倉庫是公開模板，沒有寫入權限，而且若不小心把行程發 PR 或 Fork 成公開倉庫會外洩你的旅遊內容。  
+> 請務必先點右上角 **「Use this template」** 在**你自己的 GitHub 帳號下建立一個新的 `Private（私人）` 倉庫**，再只推送到你自己的倉庫（可執行 `git remote -v` 確認 `origin` 是你自己的帳號網址）。
+
+1. 點擊本頁右上角 **「Use this template」→「Create a new repository」**，建立在你自己的 GitHub 帳號下，並將可見度設為 **Private（私人）**（非常重要，避免把自己的行程原稿公開）。
+2. 把**你自己的私人倉庫** `git clone` 回電腦，用你的 AI Coding Agent（Claude Code、Cursor、Antigravity CLI、Codex 等）打開資料夾。
+   - 若你已經不小心直接 `git clone` 了這個模板倉庫，請先在自己的 GitHub 建一個新的 **Private** 空倉庫，再把遠端改指向你自己的倉庫後才推送：
+     ```bash
+     git remote set-url origin https://github.com/<你的GitHub帳號>/<你的私人倉庫名>.git
+     git remote -v   # 確認已指向你自己的帳號，而不是原模板倉庫
+     ```
 3. 跟著 **[docs/SETUP_GUIDE.md](./docs/SETUP_GUIDE.md)** 裝好 Vercel 工具，再把你的旅遊行程和「開箱 Prompt」貼給 AI，就能讓 AI 一步一步幫你做出網站並部署上線！
 
 ## 先在本機預覽示範頁

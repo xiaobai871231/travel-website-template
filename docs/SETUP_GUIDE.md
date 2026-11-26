@@ -29,11 +29,16 @@
 2. **Repository name**：取個自己看得懂的名字，例如 `my-travel-website`。
 3. **可見度（Visibility）務必選擇 `Private`（私人）**！
    - 為什麼？公開網站雖然會做去敏處理，但你的行程草稿、封存的舊旅程放在私人倉庫才安全，不會被外人搜到。
-4. 建立好後，把你的私人倉庫複製（clone）回電腦：
+4. 建立好後，把**你自己的私人倉庫**複製（clone）回電腦（**不要**直接 clone 原公開模板倉庫，也**不要**推到原模板倉庫或開 PR 回去）：
    ```bash
    git clone https://github.com/<你的GitHub帳號>/my-travel-website.git
    cd my-travel-website
+   git remote -v   # 確認 origin 是你自己的 GitHub 帳號
    ```
+   - 如果已經不小心直接 clone 了原模板倉庫，請先在自己的 GitHub 開一個新的 **Private** 空倉庫，執行下面指令改指到你自己的倉庫：
+     ```bash
+     git remote set-url origin https://github.com/<你的GitHub帳號>/my-travel-website.git
+     ```
 5. 用你的 AI Coding Agent 打開這個資料夾。
 
 ---
