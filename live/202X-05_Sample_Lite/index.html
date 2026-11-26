@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <script>
+    try {
+      var savedMode = localStorage.getItem('sample_theme_mode');
+      if (savedMode === 'dark' || savedMode === 'light') {
+        document.documentElement.dataset.colorMode = savedMode;
+      }
+    } catch (e) {}
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#7D1B22" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="行程精簡">
+  <meta name="format-detection" content="telephone=no">
+  <title>海港城 2 日精簡手札</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="update-banner" class="update-banner" role="alert" hidden>
+      <span>行程已更新至最新版本</span>
+      <button type="button" id="btn-reload-sw" class="update-btn">立即更新</button>
+    </div>
+
+    <header class="masthead" id="masthead" data-theme="zone-a">
+      <div class="masthead-top">
+        <div class="masthead-title-wrap">
+          <h1 class="masthead-title">海港城 2 日示範手札</h1>
+          <div class="masthead-sub">
+            <span>精簡版 · 05/01–05/02</span>
+            <span id="net-status" class="status-pill" aria-live="polite">離線就緒</span>
+          </div>
+        </div>
+        <div class="masthead-actions">
+          <a id="btn-edition-switch" class="icon-chip edition-chip" href="../202X-05_Sample/index.html" aria-label="切換至詳細手札版">⇄ 詳細版</a>
+          <button type="button" id="btn-theme" class="icon-chip" aria-label="切換日間或深色模式" aria-pressed="false"></button>
+          <button type="button" id="btn-quick-calc" class="icon-chip" aria-label="開啟匯率換算機">¥⇄$</button>
+        </div>
+      </div>
+
+      <nav id="day-strip" class="day-strip" aria-label="行程日期選擇"></nav>
+    </header>
+
+    <main id="main-content" class="main-content" tabindex="-1"></main>
+
+    <nav class="bottom-nav" aria-label="主要分頁導覽">
+      <button type="button" class="nav-btn active" data-tab="itinerary" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3M16 2v3M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14h3m-3 4h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>行程</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="info">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>須知</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="guides">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>攻略</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="expenses">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v17l-2-1.2-2 1.2-2-1.2-2 1.2-2-1.2L6 21V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>記帳</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tools">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 6h8M8 11h2m4 0h2M8 15h2m4 0h2M8 19h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>換算</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <div id="show-card" class="show-card" role="dialog" aria-modal="true" aria-labelledby="show-card-kicker" hidden>
+    <button type="button" class="show-card-backdrop" data-close-card aria-label="關閉字卡"></button>
+    <div class="show-card-sheet">
+      <div class="show-card-top">
+        <span class="show-card-kicker" id="show-card-kicker"></span>
+        <button type="button" class="show-card-close" data-close-card>關閉</button>
+      </div>
+      <div class="show-card-body" id="show-card-body"></div>
+      <div class="show-card-quick" id="show-card-quick" hidden></div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./souvenirs-data.js"></script>
+  <script src="./outfit-data.js"></script>
+  <script src="./phrases-data.js"></script>
+  <script src="./guides-extra-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

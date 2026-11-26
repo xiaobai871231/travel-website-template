@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#F3F5F8">
+  <title>個人旅遊手札封存館</title>
+  <script>
+    (function () {
+      var mode = "light";
+      try {
+        var saved = localStorage.getItem("archive_theme_mode");
+        if (saved === "dark" || saved === "light") {
+          mode = saved;
+        } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          mode = "dark";
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", mode);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", mode === "dark" ? "#101820" : "#F3F5F8");
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="masthead-row">
+        <h1>個人旅遊手札封存館</h1>
+        <div class="masthead-tools">
+          <p class="count-badge" id="archive-count">已封存 0 趟</p>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="切換為深色">深色</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <nav id="year-filters" class="year-filters" hidden aria-label="依年份篩選"></nav>
+      <div id="trip-grid" class="trip-grid" hidden></div>
+      <section id="empty-state" class="empty-panel">
+        <h2>尚無封存行程</h2>
+        <p>完成的行程從 <code>live/</code> 移到 <code>archive/</code> 之後，會永久留在這座封存館。</p>
+        <ol class="archive-steps">
+          <li><code>git mv live/&lt;trip&gt; archive/&lt;trip&gt;</code></li>
+          <li>登記 <code>archive/trips.js</code></li>
+          <li><code>git push</code></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <script src="./trips.js"></script>
+  <script>
+    (function () {
+      var rawTrips = Array.isArray(window.ARCHIVED_TRIPS) ? window.ARCHIVED_TRIPS : [];
+      var grid = document.getElementById("trip-grid");
+      var empty = document.getElementById("empty-state");
+      var filters = document.getElementById("year-filters");
+      var countEl = document.getElementById("archive-count");
+      var toggle = document.getElementById("theme-toggle");
+      var activeYear = "all";
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function isSafeSlug(slug) {
+        return typeof slug === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(slug);
+      }
+
+      function safeAccent(accent) {
+        if (typeof accent !== "string") return "";
+        var value = accent.trim();
+        if (/^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(value)) return value;
+        return "";
+      }
+
+      function startStamp(trip) {
+        var match = String(trip.dateRange || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+        if (match) {
+          return Number(match[1]) * 10000 + Number(match[2]) * 100 + Number(match[3]);
+        }
+        var year = Number(trip.year);
+        return Number.isFinite(year) ? year * 10000 : 0;
+      }
+
+      var entries = [];
+      for (var i = 0; i < rawTrips.length; i++) {
+        var trip = rawTrips[i];
+        if (!trip || !isSafeSlug(trip.slug)) continue;
+        entries.push({ trip: trip, index: i, stamp: startStamp(trip) });
+      }
+      entries.sort(function (a, b) {
+        if (b.stamp !== a.stamp) return b.stamp - a.stamp;
+        return a.index - b.index;
+      });
+
+      var years = [];
+      entries.forEach(function (entry) {
+        var year = Number(entry.trip.year);
+        if (!Number.isFinite(year)) return;
+        if (years.indexOf(year) === -1) years.push(year);
+      });
+      years.sort(function (a, b) { return b - a; });
+
+      countEl.textContent = "已封存 " + entries.length + " 趟";
+
+      function renderFilters() {
+        if (years.length < 2) {
+          filters.hidden = true;
+          filters.innerHTML = "";
+          return;
+        }
+        var html = '<button type="button" class="year-pill" data-year="all" aria-pressed="true">全部</button>';
+        years.forEach(function (year) {
+          html += '<button type="button" class="year-pill" data-year="' + year + '" aria-pressed="false">' + year + "</button>";
+        });
+        filters.hidden = false;
+        filters.innerHTML = html;
+      }
+
+      function renderCards() {
+        var visible = entries.filter(function (entry) {
+          if (activeYear === "all") return true;
+          return Number(entry.trip.year) === Number(activeYear);
+        });
+        if (!visible.length) {
+          grid.hidden = true;
+          grid.innerHTML = "";
+          empty.hidden = false;
+          return;
+        }
+        empty.hidden = true;
+        var html = visible.map(function (entry) {
+          var item = entry.trip;
+          var accent = safeAccent(item.accent);
+          var styleAttr = accent ? ' style="--card-accent:' + accent + '"' : "";
+          var href = "./" + item.slug + "/index.html";
+          var days = item.days ? '<span class="days-badge">' + escapeHtml(item.days) + "</span>" : "";
+          var region = item.region ? '<p class="trip-region">' + escapeHtml(item.region) + "</p>" : "";
+          var summary = item.summary ? '<p class="trip-summary">' + escapeHtml(item.summary) + "</p>" : "";
+          return '<a class="trip-card" href="' + escapeHtml(href) + '"' + styleAttr + ">" +
+            '<div class="trip-kicker"><span class="trip-date">' + escapeHtml(item.dateRange || "") + "</span>" + days + "</div>" +
+            '<h2 class="trip-title">' + escapeHtml(item.title || "") + "</h2>" +
+            region + summary + "</a>";
+        }).join("");
+        grid.innerHTML = html;
+        grid.hidden = false;
+      }
+
+      filters.addEventListener("click", function (event) {
+        var node = event.target;
+        while (node && node !== filters) {
+          if (node.getAttribute && node.getAttribute("data-year")) break;
+          node = node.parentNode;
+        }
+        if (!node || node === filters) return;
+        activeYear = node.getAttribute("data-year");
+        var pills = filters.querySelectorAll(".year-pill");
+        for (var n = 0; n < pills.length; n++) {
+          pills[n].setAttribute("aria-pressed", pills[n] === node ? "true" : "false");
+        }
+        renderCards();
+      });
+
+      function applyTheme(mode) {
+        var dark = mode === "dark";
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+        toggle.textContent = dark ? "淺色" : "深色";
+        toggle.setAttribute("aria-label", dark ? "切換為淺色" : "切換為深色");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#101820" : "#F3F5F8");
+      }
+
+      toggle.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem("archive_theme_mode", next);
+        } catch (e) {}
+        applyTheme(next);
+      });
+
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+      renderFilters();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
